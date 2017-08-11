@@ -1,0 +1,59 @@
+::https://msdn.microsoft.com/en-us/library/windows/desktop/bb513638(v=vs.85).aspx
+
+Windows Vista에서부터 application을 변경없이 crash, no response, and kernel fault error reporting
+
+
+## 이벤트로그
+![ex_screenshot](./이벤트뷰어_응용프로그램.png)
+![ex_screenshot](./이벤트뷰어_관리이벤트.png)
+
+
+## 문제보고서
+아래의 경로에 Report.wer(AppCrashView tool로 확인가능)라는 파일 형식으로 남김
+
+- %UserProfile%\AppData\Local\Microsoft\Windows\WER
+- %SystemDrive%\ProgramData\Microsoft\Windows\WER
+
+1. windows 7::  [제어판] -> [시스템 및 보안] -> [관리 센터] -> [문제 보고서]
+1. windows 8::  [제어판] -> [시스템 및 보안] -> [관리 센터] -> [문제 보고서]
+1. windows 10:: [제어판] -> [시스템 및 보안] -> [보안 및 유지 관리] -> [문제 보고서]
+
+![ex_screenshot](./문제보고서.png)
+
+![ex_screenshot](./문제정보.png)
+
+
+## Collecting User-Mode Dumps
+:: https://msdn.microsoft.com/en-us/library/bb787181(VS.85).aspx
+
+wer문서에 따르면 아래와 같이 레지스트리 설정을 통해 덤프 유형 및 위치등을 제어할 수 있다
+HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\Windows Error Reporting\LocalDumps
+1. DumpFolder: 덤프 파일을 저장할 경로 (ex_c:\dumps)
+
+ 	- 만약 지정이 안된경우, "%LocalAppData%\CrashDumps" 설정됨
+
+1. DumpCount: 최대 몇개를 생성할지 설정
+1. DumpType: 
+
+       0: Custom dump
+       1: Mini dump
+       2: Full dump
+
+1. CustomDumpFlags: Custom dump 옵션일 경우에만 사용
+
+### 적용 예
+    [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps]
+	"DumpType"=dword:00000002
+	"CustomDumpFlags"=dword:00000000
+
+![ex_screenshot](./LocalDumps.png)
+
+### dump 발생된 예
+![ex_screenshot](./CrashDumps.png)
+
+
+## 그 외의 중요 key
+Disabled(REG_DWORD) :: Enable or disable WER
+
+	0 - Enabled (default)
+	1 - Disabled
